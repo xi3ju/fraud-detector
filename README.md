@@ -113,3 +113,11 @@ python download_data.py
   watch precision/recall move.
 - Try `class_weight="balanced"` on logistic regression instead of SMOTE.
 - Try XGBoost / LightGBM for a stronger model on the same data.
+
+
+## How to verify the saved model
+
+- Run the notebook end to end first: it writes three files to `models/` — `logistic_regression.joblib`, `random_forest.joblib` and `scaler.joblib`. If any of them is missing, the notebook did not finish.
+- Use the notebook's `predict_one(row, model)` helper, which returns `0` for a legitimate transaction and `1` for fraud. It expects a full transaction row with all 30 features, and it scales only Time and Amount, in the same column order the model was trained on.
+- As a smoke test, the notebook predicts the first fraud row and the first legitimate row: the fraud row should return `1` and the legitimate row should return `0`.
+- Do not judge the model on one row: a single correct or incorrect prediction says little. Check the precision, recall and F1 scores reported for the test set (see "How good is it?") before trusting the saved model.
