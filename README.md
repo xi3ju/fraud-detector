@@ -121,3 +121,12 @@ python download_data.py
 - Use the notebook's `predict_one(row, model)` helper, which returns `0` for a legitimate transaction and `1` for fraud. It expects a full transaction row with all 30 features, and it scales only Time and Amount, in the same column order the model was trained on.
 - As a smoke test, the notebook predicts the first fraud row and the first legitimate row: the fraud row should return `1` and the legitimate row should return `0`.
 - Do not judge the model on one row: a single correct or incorrect prediction says little. Check the precision, recall and F1 scores reported for the test set (see "How good is it?") before trusting the saved model.
+
+
+## Troubleshooting a failed dataset download
+
+- `python download_data.py` tries the mirror first (no account needed), then the Kaggle CLI if `~/.kaggle/kaggle.json` exists (a free Kaggle account is needed for that path). If both fail, it prints instructions for downloading the CSV by hand.
+- If the script reports that the download failed, run it again first: a failed download is usually a temporary network or mirror problem.
+- If the mirror keeps failing, set up the Kaggle path: create a free Kaggle account, generate an API token and save it as `~/.kaggle/kaggle.json`, then run the script again.
+- As a last resort, download `creditcard.csv` by hand from the Kaggle dataset page (https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) into `data/creditcard.csv` and run the script again. It will verify the file instead of downloading it.
+- If the script says the file failed verification (wrong SHA-256 hash, file size or row count), do not use that file: delete `data/creditcard.csv` and run the script again so it downloads a fresh copy. The notebook refuses to load a file that does not pass all three checks.
