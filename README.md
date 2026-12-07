@@ -138,3 +138,12 @@ python download_data.py
 - Time and Amount are the only raw columns in the dataset. Scaling just those two puts all features on a comparable scale for the models.
 - The scaler is fitted on the training set only, then applied to the test set and to new rows in `predict_one`. Fitting it on the whole dataset would leak information from the test set into training.
 - The fitted scaler is saved as `models/scaler.joblib`, so predictions on new transactions use exactly the same scaling as training.
+
+
+## How the train/test split works
+
+- The data is split 80/20 into a training set and a test set, using `train_test_split` with `test_size=0.2`, `stratify=y` and `random_state=42`.
+- Stratified means the split keeps the same fraud rate in both sets: with only 492 fraud cases out of 284,807 transactions, a random split could otherwise leave too few fraud cases in the test set to measure anything.
+- `random_state=42` makes the split reproducible: re-running the notebook produces the same training and test sets, so results can be compared across runs.
+- SMOTE is applied only to the training set, never to the test set. Oversampling the test set would create synthetic fraud cases in the data the model is judged on, and the scores would be fake.
+- The test set is held out and used only for evaluation: the reported precision, recall, F1 and ROC-AUC come from the model predicting on transactions it was not trained on.
