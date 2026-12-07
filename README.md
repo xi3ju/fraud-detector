@@ -50,6 +50,13 @@ What the table says:
   `predict_one()` demo on a real fraud transaction from the test set.
 - `requirements.txt`, `build_notebook.py` (regenerates the notebook).
 
+## Requirements
+
+- Python and pip (to create a virtual environment and install `requirements.txt`).
+- Jupyter, to run `fraud_detector.ipynb`.
+- No GPU needed — the full notebook run takes ~5 minutes on CPU.
+- About 144 MB of free disk for the dataset (`data/creditcard.csv`).
+
 ## How to run it
 
 ```bash
