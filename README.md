@@ -1,0 +1,106 @@
+# 💳 Credit Card Fraud Detector
+
+Find the fraudulent transactions in **284,807 real European credit-card
+transactions** (September 2013, Kaggle ULB dataset). Only **492 of them
+(0.17%)** are fraud — and that tiny number is the whole point of this
+project.
+
+## The one big lesson
+
+On data this imbalanced, **accuracy lies**. A model that predicts
+"not fraud" for *every single transaction* scores **99.8% accuracy** —
+and catches **zero** fraud. So this project judges models on
+**precision** (of the transactions flagged as fraud, how many really are
+fraud?) and **recall** (of all the real fraud, how much did we catch?),
+not accuracy.
+
+## Results (real dataset, real run)
+
+Test set: 56,962 transactions (20% stratified hold-out, 98 fraud).
+Full notebook run takes ~5 minutes on CPU, no GPU needed.
+
+| Model | Accuracy | Precision | Recall | F1 | Avg Precision |
+|---|---:|---:|---:|---:|---:|
+| Dummy (predict "not fraud" always) | 0.9983 | 0.0000 | 0.0000 | 0.0000 | 0.0017 |
+| Logistic Regression | 0.9992 | 0.8289 | 0.6429 | 0.7241 | 0.7432 |
+| **Random Forest (100 trees) — best by F1** | **0.9996** | **0.9412** | **0.8163** | **0.8743** | **0.8734** |
+| Logistic Regression + SMOTE | 0.9742 | 0.0580 | 0.9184 | 0.1092 | 0.7249 |
+
+What the table says:
+- The dummy proves the lesson: 99.8% accurate, 0 fraud caught.
+- Random Forest wins overall: it catches 80 of the 98 test frauds and
+  only raises 5 false alarms.
+- SMOTE does exactly what the recipe promises — recall jumps
+  0.64 → **0.92** (90 of 98 frauds caught) — but at a price: precision
+  collapses to 0.058, i.e. 1,461 false alarms. Catching more fraud means
+  crying wolf more often. That trade-off is the real lesson of the
+  imbalance fix.
+
+## What's inside
+
+- `fraud_detector.ipynb` — the notebook, already executed with outputs
+  and charts. Cells are small, each with a plain-English explanation
+  above it. Cell 1 is the "run this first" cell (imports + load data).
+- `data/creditcard.csv` — the real dataset (144 MB, not for Git — see
+  `.gitignore`).
+- `download_data.py` — re-downloads + verifies the dataset (checks the
+  284,807 rows / 492 fraud and the published SHA-256).
+- `models/fraud_model.joblib` + `models/scaler.joblib` — the best model
+  (Random Forest) and the scaler, saved by the notebook, with a
+  `predict_one()` demo on a real fraud transaction from the test set.
+- `requirements.txt`, `build_notebook.py` (regenerates the notebook).
+
+## How to run it
+
+```bash
+# 1. Make a virtual environment and install the packages
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
+
+# 2. Get the dataset (already here, but if you start fresh)
+python download_data.py
+# ...or by hand in ~1 minute: free Kaggle account, download
+# https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+# and put creditcard.csv in data/
+
+# 3. Open the notebook and run it cell by cell (Cell 1 first)
+.venv/bin/jupyter notebook fraud_detector.ipynb  # Windows: .venv\Scripts\jupyter
+
+# ...or run the whole thing headless
+.venv/bin/jupyter nbconvert --to notebook --execute fraud_detector.ipynb \
+    --output fraud_detector.ipynb --allow-errors
+```
+
+## How it works (the pipeline)
+
+1. **EDA** — class counts, fraud rate, class-distribution chart,
+   fraud vs legit amount distributions.
+2. **The accuracy lie** — dummy classifier, 99.8% accuracy, 0 recall.
+3. **Split** — stratified 80/20, `random_state=42` everywhere.
+   `StandardScaler` on `Time` and `Amount` only (V1–V28 are already
+   PCA-scaled), fitted on train only.
+4. **Logistic Regression** → **Random Forest (100 trees)** → **SMOTE
+   on training data only + Logistic Regression again**.
+5. **Comparison** — one table + one precision-recall curve chart.
+6. **Save** the best model (by F1) with joblib + a `predict_one()`
+   function for a single transaction.
+
+## 🎤 Interview talking points
+
+1. **"Why not accuracy?"** — "With 0.17% fraud, a model that always
+   says 'not fraud' is 99.8% accurate and useless. I evaluate on
+   precision, recall, F1 and average precision instead."
+2. **"What does SMOTE do?"** — "It balances the training set by
+   creating synthetic minority examples between real fraud cases, so
+   the model actually sees enough fraud to learn from — applied to
+   training data only, so the test stays honest."
+3. **"Why does the split matter?"** — "I used a stratified split so
+   both train and test keep the 0.17% fraud rate, and I fit the scaler
+   on training data only to avoid leaking test information."
+
+## Next steps
+
+- Move the decision threshold (flag fraud at 0.3 instead of 0.5) and
+  watch precision/recall move.
+- Try `class_weight="balanced"` on logistic regression instead of SMOTE.
+- Try XGBoost / LightGBM for a stronger model on the same data.
