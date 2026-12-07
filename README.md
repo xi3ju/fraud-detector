@@ -78,6 +78,8 @@ python download_data.py
     --output fraud_detector.ipynb --allow-errors
 ```
 
+**Dataset check:** `download_data.py` (step 2) also verifies the dataset — it checks the 284,807 rows / 492 fraud and the published SHA-256.
+
 ## How it works (the pipeline)
 
 1. **EDA** — class counts, fraud rate, class-distribution chart,
