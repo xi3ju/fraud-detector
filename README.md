@@ -130,3 +130,11 @@ python download_data.py
 - If the mirror keeps failing, set up the Kaggle path: create a free Kaggle account, generate an API token and save it as `~/.kaggle/kaggle.json`, then run the script again.
 - As a last resort, download `creditcard.csv` by hand from the Kaggle dataset page (https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) into `data/creditcard.csv` and run the script again. It will verify the file instead of downloading it.
 - If the script says the file failed verification (wrong SHA-256 hash, file size or row count), do not use that file: delete `data/creditcard.csv` and run the script again so it downloads a fresh copy. The notebook refuses to load a file that does not pass all three checks.
+
+
+## Why only Time and Amount are scaled
+
+- The notebook scales only two columns, Time and Amount, with a StandardScaler. The other features, V1-V28, are already standardized PCA-transformed features from the original dataset, so they are not scaled again.
+- Time and Amount are the only raw columns in the dataset. Scaling just those two puts all features on a comparable scale for the models.
+- The scaler is fitted on the training set only, then applied to the test set and to new rows in `predict_one`. Fitting it on the whole dataset would leak information from the test set into training.
+- The fitted scaler is saved as `models/scaler.joblib`, so predictions on new transactions use exactly the same scaling as training.
