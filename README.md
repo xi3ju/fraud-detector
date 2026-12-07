@@ -147,3 +147,12 @@ python download_data.py
 - `random_state=42` makes the split reproducible: re-running the notebook produces the same training and test sets, so results can be compared across runs.
 - SMOTE is applied only to the training set, never to the test set. Oversampling the test set would create synthetic fraud cases in the data the model is judged on, and the scores would be fake.
 - The test set is held out and used only for evaluation: the reported precision, recall, F1 and ROC-AUC come from the model predicting on transactions it was not trained on.
+
+
+## How to read the precision-recall curve
+
+- The notebook plots a precision-recall (PR) curve for each model in `images/pr_curve.png`. It shows the trade-off between precision and recall as the model's decision threshold changes.
+- Precision is the share of transactions flagged as fraud that really are fraud; recall is the share of real fraud cases the model catches. The results table above reports both for each model.
+- A curve that stays near the top-right is better: it keeps both precision and recall high. A curve that drops quickly means the model can only catch more fraud by flagging many legitimate transactions too.
+- For this dataset the PR curve matters more than the ROC curve, because fraud is only 492 of 284,807 transactions (0.17%). With such a rare positive class, a model can look good on ROC/AUC while still being poor at actually catching fraud.
+- Use the curve together with the reported numbers, not instead of them: the PR curve shows the trade-off, while the precision, recall and F1 scores in "Results (real dataset, real run)" show the result at the threshold the notebook actually uses.
